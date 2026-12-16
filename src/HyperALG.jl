@@ -103,11 +103,44 @@ function define_variables(L,start, dest)
     return (R, a, b , alist = alist, blist = blist)
 end
 
-#read the data set in 
+# checks a single (already stripped) line of the data set and throws an informative error if it is malformed
+function check_line(bin, L, lineno, data_label)
+    if !all(c -> c == '0' || c == '1', bin)
+        error("Invalid data in $data_label, line $lineno: \"$bin\". Only the characters 0 and 1 are allowed.")
+    end
+    if length(bin) != L
+        error("Invalid data in $data_label, line $lineno: \"$bin\" has length $(length(bin)), but the first line has length $L. All lines must have the same length.")
+    end
+end
+
+# infers the number of features L from the first non-empty line and validates all lines of the data set
+function infer_L(data_label)
+    L = 0
+    for (lineno, line) in enumerate(eachline(data_label))
+        bin = strip(line)
+        isempty(bin) && continue
+        if L == 0
+            L = length(bin)
+        end
+        check_line(bin, L, lineno, data_label)
+    end
+    if L == 0
+        error("No data found in file $data_label")
+    end
+    if L < 2
+        error("HyperALG needs at least L = 2 features, but $data_label contains strings of length $L. For L = 1 there are no free transition parameters, so there is no polynomial system to set up.")
+    end
+    return L
+end
+
+#read the data set in (empty lines and surrounding whitespace are ignored)
 function read_data(L,data_label)
     N = zeros(Float64,2^L )						# entry i stores the proportion of node i-1 in the dataset
     n = 0
-    for bin in eachline(data_label)
+    for (lineno, line) in enumerate(eachline(data_label))
+        bin = strip(line)
+        isempty(bin) && continue
+        check_line(bin, L, lineno, data_label)
         num = binary2number(bin,L)
         N[num + 1] += 1
         n += 1

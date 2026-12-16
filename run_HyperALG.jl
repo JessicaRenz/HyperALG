@@ -1,20 +1,39 @@
-include("src/HyperALG.jl")
+const USAGE = """
+Usage: julia --project=<path to HyperALG> run_HyperALG.jl <dataset.txt> [output_dir]
 
-cd(@__DIR__)  					# setting the Working Directory to the folder in which this script is stored
+  <dataset.txt>  text file with one binary string per line (e.g. 0101)
+  [output_dir]   directory for the result files (default: ./output in the current directory)
+"""
 
-# Get command line arguments
-input_path = ARGS[1]
+if !(1 <= length(ARGS) <= 2) || ARGS[1] in ("-h", "--help")
+	print(USAGE)
+	exit(length(ARGS) >= 1 && ARGS[1] in ("-h", "--help") ? 0 : 1)
+end
+
+# Resolve paths relative to the directory the user called the script from
+input_path = abspath(ARGS[1])
+output_dir = abspath(length(ARGS) >= 2 ? ARGS[2] : "output")
+
+if !isfile(input_path)
+	println(stderr, "ERROR: Input file not found: $input_path")
+	exit(1)
+end
 
 data_label = basename(input_path)
 
-#Infer L from the first line of the file
-first_line = open(input_path, "r") do io
-	readline(io)
+println("Loading HyperALG (the first start can take a while because Oscar.jl has to be loaded) ...")
+include(joinpath(@__DIR__, "src", "HyperALG.jl"))
+
+# Infer L from the first non-empty line and validate every line of the file
+L = try
+	infer_L(input_path)
+catch err
+	err isa ErrorException || rethrow()
+	println(stderr, "ERROR: ", err.msg)
+	exit(1)
 end
 
-L = length(first_line)
-
-println("Creating polynomials for L= $L with data from $data_label")
+println("Creating polynomials for L = $L with data from $data_label")
 
 #-----main function starts----
 
@@ -50,23 +69,18 @@ P_red = remove_variables(start,dest,L,a,varis.alist,b,varis.blist,P.P_list,P.Pb_
 P = nothing
 P_final = remove_polynomials(P_red,L)
 
-result_file = "output/polynomials_$data_label"
-a_variables_file = "output/a_variables_$data_label"
-b_variables_file = "output/b_variables_$data_label"
+mkpath(output_dir)
+result_file = joinpath(output_dir, "polynomials_$data_label")
+a_variables_file = joinpath(output_dir, "a_variables_$data_label")
+b_variables_file = joinpath(output_dir, "b_variables_$data_label")
 
-isempty("output/") || mkpath("output/")
-
-println("Writing polynomials in file $result_file and the variable - edges correspondences in $a_variables_file and $b_variables_file")
+println("Writing polynomials to $result_file and the variable-edge correspondences to $a_variables_file and $b_variables_file")
 
 open(result_file, "w") do io
 	for (i, val) in enumerate(P_final)
 		println(io, "P[$i] = $val")
 	end
 end
-
-
-
-header = [("variable", "from", "to")]
 
 rows_a = [(a[i], start[varis.alist[i]], dest[varis.alist[i]]) for i in 1:length(varis.alist)]
 writedlm(a_variables_file, rows_a)

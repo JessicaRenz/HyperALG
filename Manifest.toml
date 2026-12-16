@@ -2,7 +2,7 @@
 
 julia_version = "1.13.1"
 manifest_format = "2.1"
-project_hash = "178da82b4bab1ce1ea1b7d8c43c2966481cc56e3"
+project_hash = "18ed2e84ef9e2acac34102cbce42dac286ef28ea"
 
 [[deps.ASL_jll]]
 deps = ["Artifacts", "JLLWrappers", "Libdl"]
@@ -111,6 +111,13 @@ git-tree-sha1 = "74f3b68c552c8efc70bac316a3ab4057a1a5288a"
 registries = "General"
 uuid = "47200ebd-12ce-5be5-abb7-8e082af23329"
 version = "2.0.400+0"
+
+[[deps.DelimitedFiles]]
+deps = ["Mmap"]
+git-tree-sha1 = "9e2f36d3c96a820c678f2f1f1782582fcf685bae"
+registries = "General"
+uuid = "8bb1440f-4735-579b-a4ab-409b98df4dab"
+version = "1.9.1"
 
 [[deps.Distributed]]
 deps = ["Random", "Serialization", "Sockets"]
