@@ -1,9 +1,28 @@
-include("src/HyperALG.jl")
+const USAGE = """
+Usage: julia --project=<path to HyperALG> run_HyperALG.jl <dataset.txt> [output_dir]
 
-cd(@__DIR__)  					# setting the Working Directory to the folder in which this script is stored
+  <dataset.txt>  text file with one binary string per line (e.g. 0101)
+  [output_dir]   directory for the result files (default: ./output in the current directory)
+"""
 
-# Get command line arguments
-input_path = ARGS[1]
+#Check that the number of arguments is correct
+if !(1 <= length(ARGS) <= 2) || ARGS[1] in ("-h", "--help")
+	print(USAGE)
+	exit(length(ARGS) >= 1 && ARGS[1] in ("-h", "--help") ? 0 : 1)
+end
+
+#Get command line arguments
+input_path = abspath(ARGS[1])
+output_dir = abspath(length(ARGS) >= 2 ? ARGS[2] : "output")
+
+#Error if input file doesn't exist
+if !isfile(input_path)
+	println(stderr, "ERROR: Input file not found: $input_path")
+	exit(1)
+end
+
+println("Loading HyperALG (the first start can take a while because Oscar.jl has to be loaded) ...")
+include(joinpath(@__DIR__, "src", "HyperALG.jl"))
 
 data_label = basename(input_path)
 
@@ -13,6 +32,10 @@ first_line = open(input_path, "r") do io
 end
 
 L = length(first_line)
+if L < 2
+    	println(stderr, "ERROR: HyperALG needs at least L=2 features, but $data_label contains strings of length $L. For L = 1 there are no free transition parameters, so there is no polynomial system to set up.")
+    	exit(1)
+end
 
 println("Creating polynomials for L= $L with data from $data_label")
 
@@ -50,11 +73,13 @@ P_red = remove_variables(start,dest,L,a,varis.alist,b,varis.blist,P.P_list,P.Pb_
 P = nothing
 P_final = remove_polynomials(P_red,L)
 
-result_file = "output/polynomials_$data_label"
-a_variables_file = "output/a_variables_$data_label"
-b_variables_file = "output/b_variables_$data_label"
 
-isempty("output/") || mkpath("output/")
+mkpath(output_dir)
+result_file = joinpath(output_dir, "polynomials_$data_label")
+a_variables_file = joinpath(output_dir, "a_variables_$data_label")
+b_variables_file = joinpath(output_dir, "b_variables_$data_label")
+
+
 
 println("Writing polynomials in file $result_file and the variable - edges correspondences in $a_variables_file and $b_variables_file")
 
@@ -64,9 +89,6 @@ open(result_file, "w") do io
 	end
 end
 
-
-
-header = [("variable", "from", "to")]
 
 rows_a = [(a[i], start[varis.alist[i]], dest[varis.alist[i]]) for i in 1:length(varis.alist)]
 writedlm(a_variables_file, rows_a)

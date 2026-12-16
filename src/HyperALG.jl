@@ -103,11 +103,27 @@ function define_variables(L,start, dest)
     return (R, a, b , alist = alist, blist = blist)
 end
 
+#checks a line of the data set and throws an informative error if it is malformed
+function check_input(bin, L, linenumber, data_label)
+	if !all(c -> c == '0' || c == '1', bin)
+		error("Invalid data in $data_label, line $linenumber: \"$bin\". Only the characters 0 and 1 are allowed.")
+	end
+	if length(bin) != L
+		error("Invalid data in $data_label, line $linenumber: \"&bin\" has length $(length(bin)), but the first line has length $L. All lines must have the same length.")
+	end
+end
+
+
 #read the data set in 
-function read_data(L,data_label)
+function read_data(L, data_label)
     N = zeros(Float64,2^L )						# entry i stores the proportion of node i-1 in the dataset
     n = 0
-    for bin in eachline(data_label)
+    for (linenumber, line) in enumerate(eachline(data_label))
+    	bin = strip(line)
+    	if isempty(bin)
+    		continue
+    	end
+    	check_input(bin, L, linenumber, data_label)
         num = binary2number(bin,L)
         N[num + 1] += 1
         n += 1
@@ -120,15 +136,7 @@ function read_data(L,data_label)
 end
 
 
-#checks a line of the data set and throws an informative error if it is malformed
-function check_input(bin, L, linenumber, data_label)
-	if !all(c -> c == '0' || c == '1', bin)
-		error("Invalid data in $data_label, line $linenumber: \"$bin\". Only the characters 0 and 1 are allowed.")
-	end
-	if length(bin) != L
-		error("Invalid data in $data_label, line $linenumber: \"&bin\" has length $(length(bin)), but the first line has length $L. All lines must have the same length.")
-	end
-end
+
 
 # calculates the proportions of all trajectories that pass a certain node, taking into account forward and backward contributions
 function A_polynomials(L,R,a,b,N,start, dest, alist, blist)
