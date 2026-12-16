@@ -119,6 +119,17 @@ function read_data(L,data_label)
     return N
 end
 
+
+#checks a line of the data set and throws an informative error if it is malformed
+function check_input(bin, L, linenumber, data_label)
+	if !all(c -> c == '0' || c == '1', bin)
+		error("Invalid data in $data_label, line $linenumber: \"$bin\". Only the characters 0 and 1 are allowed.")
+	end
+	if length(bin) != L
+		error("Invalid data in $data_label, line $linenumber: \"&bin\" has length $(length(bin)), but the first line has length $L. All lines must have the same length.")
+	end
+end
+
 # calculates the proportions of all trajectories that pass a certain node, taking into account forward and backward contributions
 function A_polynomials(L,R,a,b,N,start, dest, alist, blist)
     #-------------------------------------------------------------------------------
