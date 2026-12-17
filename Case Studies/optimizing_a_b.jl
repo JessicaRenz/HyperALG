@@ -1,6 +1,18 @@
 using Optim
+using Printf
+using Random
 
-#Polynomials we get when running HyperALG.jl on the dataset ovarian.txt
+
+# Check if enough arguments are provided
+if length(ARGS) < 2
+	println("not enough arguments")
+	exit(1)
+end
+
+a0 = [parse(Float64,x) for x in split(ARGS[1], ',')]
+b0 = [parse(Float64,x) for x in split(ARGS[2], ',')]
+
+
 
 P1(a,b) = -77//87*a[1] - 77//87*a[2] - 77//87*a[3] - 20//87*b[1]*b[20]*b[27] - 4//87*b[1]*b[20] - 20//87*b[1]*b[21]*b[24] - 8//87*b[1]*b[21] - 1//29*b[1] - 20//87*b[2]*b[12]*b[27] - 4//87*b[2]*b[12] - 20//87*b[2]*b[13]*b[16] - 1//87*b[2]*b[13] - 1//87*b[2] - 20//87*b[3]*b[7]*b[24] - 8//87*b[3]*b[7] - 20//87*b[3]*b[8]*b[16] - 1//87*b[3]*b[8] - 5//87*b[3] + 25//29
 P2(a,b) = 77//87*a[3] + 20//87*b[3]*b[7]*b[24] + 8//87*b[3]*b[7] + 20//87*b[3]*b[8]*b[16] + 1//87*b[3]*b[8] + 5//87*b[3] + 20//87*b[4]*b[7]*b[24] + 8//87*b[4]*b[7] + 20//87*b[4]*b[16]*b[22] + 20//87*b[4]*b[21]*b[24] + 8//87*b[4]*b[21] + 20//87*b[4]*b[22]*b[24] + 20//87*b[4]*b[22]*b[27] - 26//87*b[4]*b[22] - 20//87*b[4]*b[24] - 3//29*b[4] + 20//87*b[5]*b[8]*b[16] + 1//87*b[5]*b[8] + 20//87*b[5]*b[13]*b[16] + 1//87*b[5]*b[13] + 20//87*b[5]*b[14]*b[16] + 20//87*b[5]*b[14]*b[24] + 20//87*b[5]*b[14]*b[27] - 26//87*b[5]*b[14] - 20//87*b[5]*b[16] - 1//29*b[5] - 20//87*b[7]*b[24] - 8//87*b[7] - 20//87*b[8]*b[16] - 1//87*b[8] - 8//87
@@ -31,16 +43,75 @@ P26(a,b) = 10//87*a[1]*a[5]*a[11] - 10//87*a[1]*a[5] + 10//87*a[1]*a[6]*a[11] - 
 P27(a,b) = -10//87*a[1]*a[5]*a[11] - 10//87*a[1]*a[5]*a[23] + 10//87*a[1]*a[5] - 10//87*a[1]*a[6]*a[11] + 10//87*a[1]*a[11] - 10//87*a[1]*a[20]*a[23] + 10//87*a[1]*a[20] - 10//87*a[1]*a[21]*a[23] + 10//87*a[1]*a[21]*a[25] + 10//87*a[1]*a[23] - 10//87*a[1] - 10//87*a[2]*a[5]*a[11] - 10//87*a[2]*a[5]*a[23] + 10//87*a[2]*a[5] - 10//87*a[2]*a[6]*a[11] + 10//87*a[2]*a[11] - 10//87*a[3]*a[5]*a[11] - 10//87*a[3]*a[5]*a[23] + 10//87*a[3]*a[5] - 10//87*a[3]*a[6]*a[11] + 10//87*a[3]*a[8]*a[11] + 10//87*a[3]*a[8]*a[25] - 10//87*a[3]*a[8] + 10//87*a[3]*a[9]*a[11] + 4//29*a[5]*a[11] + 4//29*a[5]*a[23] - 4//29*a[5] + 4//29*a[6]*a[11] + 1//29*a[8]*a[11] + 1//29*a[8]*a[25] - 1//29*a[8] + 1//29*a[9]*a[11] - 20//87*a[11] - 7//87*a[20]*a[23] + 7//87*a[20] - 7//87*a[21]*a[23] + 7//87*a[21]*a[25] + 10//87*a[23] + 1//87*a[25] + 67//87*b[24] - 19//87
 P28(a,b) = 10//87*a[1]*a[5]*a[23] + 10//87*a[1]*a[6]*a[16] + 10//87*a[1]*a[20]*a[23] + 10//87*a[1]*a[20]*a[27] - 10//87*a[1]*a[20] + 10//87*a[1]*a[21]*a[23] - 10//87*a[1]*a[23] + 10//87*a[2]*a[5]*a[23] + 10//87*a[2]*a[6]*a[16] + 10//87*a[2]*a[13]*a[16] + 10//87*a[2]*a[13]*a[27] - 10//87*a[2]*a[13] + 10//87*a[2]*a[14]*a[16] - 10//87*a[2]*a[16] + 10//87*a[3]*a[5]*a[23] + 10//87*a[3]*a[6]*a[16] - 4//29*a[5]*a[23] - 4//29*a[6]*a[16] + 2//87*a[13]*a[16] + 2//87*a[13]*a[27] - 2//87*a[13] + 2//87*a[14]*a[16] - 1//29*a[16] + 7//87*a[20]*a[23] + 7//87*a[20]*a[27] - 7//87*a[20] + 7//87*a[21]*a[23] - 10//87*a[23] + 4//29*a[27] + 67//87*b[27] - 16//87
 
-#f(a,b) = P1(a,b)^2 + P2(a,b)^2 + P3(a,b)^2 + P4(a,b)^2 + P5(a,b)^2 + P6(a,b)^2 + P7(a,b)^2 + P8(a,b)^2 + P9(a,b)^2 + P10(a,b)^2 + P11(a,b)^2 + P12(a,b)^2 + P13(a,b)^2 + P14(a,b)^2 + P15(a,b)^2 + P16(a,b)^2 + P17(a,b)^2 + P18(a,b)^2 + P19(a,b)^2 + P20(a,b)^2 + P21(a,b)^2 + P22(a,b)^2 + P23(a,b)^2 + P24(a,b)^2 + P25(a,b)^2 + P26(a,b)^2 + P27(a,b)^2 + P28(a,b)^2
-
+# Define the objective function
 function f(x)
     a = x[1:28]
     b = x[29:end]
     return P1(a,b)^2 + P2(a,b)^2 + P3(a,b)^2 + P4(a,b)^2 + P5(a,b)^2 + P6(a,b)^2 + P7(a,b)^2 + P8(a,b)^2 + P9(a,b)^2 + P10(a,b)^2 + P11(a,b)^2 + P12(a,b)^2 + P13(a,b)^2 + P14(a,b)^2 + P15(a,b)^2 + P16(a,b)^2 + P17(a,b)^2 + P18(a,b)^2 + P19(a,b)^2 + P20(a,b)^2 + P21(a,b)^2 + P22(a,b)^2 + P23(a,b)^2 + P24(a,b)^2 + P25(a,b)^2 + P26(a,b)^2 + P27(a,b)^2 + P28(a,b)^2
 end
 
-a0 = (0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5)
-b0 = (0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5,0.5)
+# Set up initial values
 x0 = vcat(a0...,b0...)
 
-result = optimize(f, x0, Adam())
+#Run optimization
+result = optimize(f, x0, BFGS())
+
+#Extract results
+converged = Optim.converged(result)
+minimum_value = Optim.minimum(result)
+final_x = Optim.minimizer(result)
+iterations = Optim.iterations(result)
+println("$converged, $final_x")
+
+
+filename = "results_optimization.csv"
+if isfile(filename)
+	open(filename,"a") do io
+		for i in 1:length(x0)
+			@printf(io, "%f", x0[i])
+			@printf(io, ",")
+		end
+		@printf(io, "%s,%.10e,%d", converged ? "true" : "false", minimum_value, iterations)
+		@printf(io, ",")
+		for i in 1:length(final_x)
+			@printf(io, "%f", final_x[i])
+			if i < length(final_x)
+				@printf(io,",")
+			end
+		end
+		@printf(io,"\n")
+	end
+else 
+	open(filename,"w") do io 
+		header = "a0[1]"
+		for i in 2:28 
+			header *= ",a0[$i]"
+		end
+		for i in 1:28
+			header *= ",b0[$i]"
+		end
+		header *= ",converged,minimum_value,iterations"
+		for i in 1:28
+			header*= ",a[$i]"
+		end
+		for i in 1:28
+			header *= ",b[$i]"
+		end
+		println(io,header)
+		for i in 1:length(x0)
+			@printf(io, "%f", x0[i])
+			@printf(io, ",")
+		end
+		@printf(io, "%s,%.10e,%d", converged ? "true" : "false", minimum_value, iterations)
+		@printf(io, ",")
+		for i in 1:length(final_x)
+			@printf(io, "%f", final_x[i])
+			if i < length(final_x)
+				@printf(io,",")
+			end
+		end
+		@printf(io,"\n")
+	end
+end
+
+
