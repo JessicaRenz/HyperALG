@@ -46,19 +46,27 @@ HyperALG writes the three text files `polynomials_[dataset.txt]`, `a_variables_[
 - **b_variables_[...].txt** This file contains a table that shows the assignment of the `b[i]` to the edges in the hypercube. The first column contains the name of the variable, the second and third contain the start node and the end node of the corresponding edge, respectively. 
 
 ## Case Studies
-In the folder `Case Studies` you can find the code we used for our case studies in the corresponding paper. 
+The folder `Case Studies` contains the code we used for the case studies in the corresponding paper. Is has its own Julia environment (`Case Studies/Project.toml` and `Manifest.toml`), because it needs additional packages (`Optim.jl`, `CSV.jl`, `DataFrames.jl`). Install them once from the repository folder:
+```
+julia --project="Case Studies" -e 'using Pkg; Pkg.instantiate()'
+```
+The results in the paper were computed with `Optim.jl` 1.x. Version 2.x gives different results for the same starting values, so please use this environment. 
 
-### input/toy.txt
-This file contains the data to the small toy example for `L=3` in the paper.
+### Data sets
 
-### input/ovarian.txt
-This file contains the data we used for the cancer case study for `L=4` in the paper. The features describe the presence or absence of chromosomal abberations in 87 samples of ovarian cancer patients: Feature 1: `8q+`, Feature 2: `3q+`, Feature 3: `5q-` and Feature 4: `4q-`. These labels indicate the index of the chromosome where the mutation occurs, as well as the chromosomal arm (p or q). A + indicates addition while - denotes a loss.
+- `input/toy.txt` contains the data to the small toy example for `L=3` in the paper.
+- `input/ovarian.txt` contains the data we used for the cancer case study for `L=4` in the paper. The features describe the presence or absence of chromosomal abberations in 87 samples of ovarian cancer patients: Feature 1: `8q+`, Feature 2: `3q+`, Feature 3: `5q-` and Feature 4: `4q-`. These labels indicate the index of the chromosome where the mutation occurs, as well as the chromosomal arm (p or q). A + indicates addition while - denotes a loss.
+
+- ### Ovarian_L4.jl
+Creates the 28 HyperALG polynomials for `input/ovarian.txt` and substitutes the transition parameters estimated by HyperLAU (https://github.com/JessicaRenz/HyperLAU), HyperTraPS (https://github.com/StochasticBiology/hypertraps-ct) and HyperHMM (https://github.com/StochasticBiology/hypercube-hmm) (Table 1 of the paper). It prints the values of all polynomials at these parameters, i.e. the deviations from zero in Table 3 of the paper. Run it from the depository folder:
+```
+julia --project="Case Studies" "Case Studies/Ovarian_L4.jl"
+```
 
 ### optimizing_a_b.jl
 For running this Julia code, the package `Optim.jl` needs to be installed. It takes the 28 polynomials we get when running `HyperALG.jl` on the dataset `ovarian.txt` and creates the sum of the squares of these. Minimizing the obtained function delivers us an estimated value for all veriables `a[i]` and `b[i]`. 
 
-### Ovarian_L4.jl
-For running this Julia code, the package `Oscar.jl` needs to be installed. It contains the HyperALG code itself as well as the evaluation of the polynomials obtained at the values provided by HyperLAU (https://github.com/JessicaRenz/HyperLAU) and HyperTraPS (https://github.com/StochasticBiology/hypertraps-ct) for the `a[i]` variables. The results are also based on the dataset `ovarian.txt`. In a second step, also the values for the `b[i]` variables are substituted. These are obtained by an minimization procedure exactly as in `optimizing_a_b.jl`. 
+
 
 ## References
 Data source:
