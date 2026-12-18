@@ -98,9 +98,12 @@ open(result_file, "w") do io
 	end
 end
 
+# nodes are written as binary strings of length L, e.g. 0011
+node_string(n) = string(n, base = 2, pad =L)
+header = [("variable", "from", "to")]
 
-rows_a = [(a[i], start[varis.alist[i]], dest[varis.alist[i]]) for i in 1:length(varis.alist)]
-writedlm(a_variables_file, rows_a)
+rows_a = [(a[i], node_string(start[varis.alist[i]]), node_string(dest[varis.alist[i]])) for i in 1:length(varis.alist)]
+writedlm(a_variables_file, vcat(header, rows_a))
 
-rows_b = [(b[i], start[varis.blist[i]], dest[varis.blist[i]]) for i in 1:length(varis.blist)]
-writedlm(b_variables_file, rows_b)
+rows_b = [(b[i], node_string(start[varis.blist[i]]), node_string(dest[varis.blist[i]])) for i in 1:length(varis.blist)]
+writedlm(b_variables_file, vcat(header, rows_b))
