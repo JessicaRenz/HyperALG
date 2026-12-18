@@ -45,6 +45,19 @@ HyperALG writes the three text files `polynomials_[dataset.txt]`, `a_variables_[
 - **a_variables_[...].txt** This file contains a table that shows the assignment of the `a[i]` to the edges in the hypercube. The first line is a header. The first column contains the name of the variable, the second and third contain the start node and the end node of the corresponding edge as binary strings (e.g. `0011`), respectively.
 - **b_variables_[...].txt** This file contains a table that shows the assignment of the `b[i]` to the edges in the hypercube. The first line is a header. The first column contains the name of the variable, the second and third contain the start node and the end node of the corresponding edge as binary strings (e.g. `0011`), respectively. 
 
+## Runtime and memory
+The number of terms in the polynomials grows by a factor of about 15 with every additional feature. The following values were measured for data sets that contain every node of the hypercube (on a laptop, without the time for loading `Oscar.jl`):
+
+| L | polynomials | variables | terms | runtime | memory | size of the output file |
+|---|---|---|---|---|---|---|
+| 3 | 9 | 18 | 149 | < 1 s | ~2 GB | < 1 KB |
+| 4 | 28 | 56 | 2 306 | < 1 s | ~2 GB | 50 KB |
+| 5 | 75 | 150 | 31 963 | < 1 s | ~2 GB | 1 MB |
+| 6 | 186 | 372 | 465 073 | 4 s | ~2 GB | 18 MB |
+| 7 | 441 | 882 | 7 444 798 | 2 min | ~13 GB | 340 MB |
+
+About 2 GB of memory are needed for `Oscar.jl` itself. For `L = 8`, the polynomials would need more than 100 GB of memory, so HyperALG is currently limited to `L ≤ 7`.
+
 ## Case Studies
 The folder `Case Studies` contains the code we used for the case studies in the corresponding paper. It has its own Julia environment (`Case Studies/Project.toml` and `Manifest.toml`), because it needs additional packages (`Optim.jl`, `CSV.jl`, `DataFrames.jl`). Install them once from the repository folder:
 ```
