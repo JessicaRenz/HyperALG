@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use HyperALG, please cite the paper below."
+title: "HyperALG"
+type: software
+authors:
+  - family-names: Renz
+    given-names: Jessica
+repository-code: "https://github.com/JessicaRenz/HyperALG"
+preferred-citation:
+  type: article
+  title: "An Algebraic Approach to Evolutionary Accumulation Models"
+  authors:
+    - family-names: Renz
+      given-names: Jessica
+    - family-names: Witt
+      given-names: Frederik
+    - family-names: Johnston
+      given-names: Iain G.
+  year: 2025
+  journal: "arXiv preprint"
+  identifiers:
+    - type: other
+      value: "arXiv:2511.06999"
+  url: "https://arxiv.org/abs/2511.06999"
