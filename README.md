@@ -83,7 +83,7 @@ The results of the optimization used in the paper. Line 1 is the header. Lines 2
 | HyperALG2 | 63 | `a0 = 0.5`, `b0 = 0.6` |
 | HyperALG3 | 2 | `a0 = b0 = 0` |
 
-Because the optimization is unbounded, the resulting `a[i]` and `b[i]` can lie outside of `[0,1]`. For the paper, they were clipped to `[0.1]`.
+Because the optimization is unbounded, the resulting `a[i]` and `b[i]` can lie outside of `[0,1]`. For the paper, they were clipped to `[0,1]`.
 
 ### evaluation_optim.jl
 Clips the optimized values in `results_optimization.csv` to `[0,1]`, substitutes them into the polynomials and writes the values of all 28 polynomials to `deviations.csv` and `deviations_rounded_8digits.csv` (one line per line of `results_optimization.csv`) It expects the polynomials in a file `polynomials.txt` in the current folder. Create it from the repository folder and then run the script inside `Case Studies`: 
