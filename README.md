@@ -1,4 +1,8 @@
 # HyperALG
+[![Tests](https://github.com/JessicaRenz/HyperALG/actions/workflows/tests.yml/badge.svg)](https://github.com/JessicaRenz/HyperALG/actions/workflows/tests.yml)
+
+Code for the paper *An Algebraic Approach to Evolutionary Accumulation Models* (Renz, Witt and Johnston, [arXiv:2511.06999](https://arxiv.org/abs/2511.06999)).
+
 An Algebraic Approach to Evolutionary Accumulation Models: Creating a set of polynomial equations for given cross-sectional data, whose solution set describes all possible transition parameters to that system. 
 
 <img width="774" height="543" alt="overview" src="https://github.com/user-attachments/assets/83fc42f2-4593-4756-b530-1432266eaf0f" />
@@ -20,7 +24,7 @@ Run HyperALG from the command line and pass the path to your data set:
 ```
 julia --project=. run_HyperALG.jl input/toy.txt
 ```
-- `--project=.` makes Julia use the dependencies of this repository. If you call the script rom another folder, point it to the repository instead, e.g. `julia --project=path/to/HyperALG path/to/HyperALG/run_HyperALG.jl my_data.txt`.
+- `--project=.` makes Julia use the dependencies of this repository. If you call the script from another folder, point it to the repository instead, e.g. `julia --project=path/to/HyperALG path/to/HyperALG/run_HyperALG.jl my_data.txt`.
 - The data set can be stored anywhere; relative paths are interpreted relative to the folder you call the command from.
 - Optionally, an output directory can be given as second argument: `julia --project=. run_HyperALG.jl input/toy.txt results/`; By default, the results are written to `output/` in the current folder.
 
@@ -71,7 +75,7 @@ The results in the paper were computed with `Optim.jl` 1.x. Version 2.x gives di
 ### Data sets
 
 - `input/toy.txt` contains the data to the small toy example for `L=3` in the paper.
-- `input/ovarian.txt` contains the data we used for the cancer case study for `L=4` in the paper. The features describe the presence or absence of chromosomal abberrations in 87 samples of ovarian cancer patients: Feature 1: `8q+`, Feature 2: `3q+`, Feature 3: `5q-` and Feature 4: `4q-`. These labels indicate the index of the chromosome where the mutation occurs, as well as the chromosomal arm (p or q). A + indicates addition while - denotes a loss.
+- `input/ovarian.txt` contains the data we used for the cancer case study for `L=4` in the paper. The features describe the presence or absence of chromosomal aberrations in 87 samples of ovarian cancer patients: Feature 1: `8q+`, Feature 2: `3q+`, Feature 3: `5q-` and Feature 4: `4q-`. These labels indicate the index of the chromosome where the mutation occurs, as well as the chromosomal arm (p or q). A + indicates addition while - denotes a loss.
 
 ### Ovarian_L4.jl
 Creates the 28 HyperALG polynomials for `input/ovarian.txt` and substitutes the transition parameters estimated by HyperLAU (https://github.com/JessicaRenz/HyperLAU), HyperTraPS (https://github.com/StochasticBiology/hypertraps-ct) and HyperHMM (https://github.com/StochasticBiology/hypercube-hmm) (Table 1 of the paper). It prints the values of all polynomials at these parameters, i.e. the deviations from zero in Table 3 of the paper. Run it from the repository folder:
