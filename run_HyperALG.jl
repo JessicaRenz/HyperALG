@@ -26,9 +26,18 @@ include(joinpath(@__DIR__, "src", "HyperALG.jl"))
 
 data_label = basename(input_path)
 
-#Infer L from the first line of the file
-first_line = open(input_path, "r") do io
-	readline(io)
+#Infer L from the first non-empty line of the file (surrounding whitespace is ignored)
+first_line = ""
+for line in eachline(input_path)
+	if !isempty(strip(line))
+		global first_line = strip(line)
+		break
+	end
+end
+
+if isempty(first_line)
+	println(stderr, "ERROR: No data found in $data_label")
+	exit(1)
 end
 
 L = length(first_line)

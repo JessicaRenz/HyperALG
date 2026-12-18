@@ -109,7 +109,7 @@ function check_input(bin, L, linenumber, data_label)
 		error("Invalid data in $data_label, line $linenumber: \"$bin\". Only the characters 0 and 1 are allowed.")
 	end
 	if length(bin) != L
-		error("Invalid data in $data_label, line $linenumber: \"&bin\" has length $(length(bin)), but the first line has length $L. All lines must have the same length.")
+		error("Invalid data in $data_label, line $linenumber: \"$bin\" has length $(length(bin)), but the first non-empty line has length $L. All lines must have the same length.")
 	end
 end
 
