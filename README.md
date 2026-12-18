@@ -58,6 +58,9 @@ The number of terms in the polynomials grows by a factor of about 15 with every 
 
 About 2 GB of memory are needed for `Oscar.jl` itself. For `L = 8`, the polynomials would need more than 100 GB of memory, so HyperALG is currently limited to `L ≤ 7`.
 
+## Tests
+Run the tests from the repository folder with `julia --project=. test/runtests.jl`. They are also run automatically on GitHub for every push.
+
 ## Case Studies
 The folder `Case Studies` contains the code we used for the case studies in the corresponding paper. It has its own Julia environment (`Case Studies/Project.toml` and `Manifest.toml`), because it needs additional packages (`Optim.jl`, `CSV.jl`, `DataFrames.jl`). Install them once from the repository folder:
 ```
