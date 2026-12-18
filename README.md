@@ -93,7 +93,10 @@ cp output/polynomials_ovarian.txt "Case Studies/polynomials.txt"
 cd "Case Studies"
 julia --project=. evaluation_optim.jl
 ```
+## Citation
+If you use HyperALG, please cite:
 
+Renz, J., Witt, F., and Johnston, I.G., 2025. An Algebraic Approach to Evolutionary Accumulation Models. arXiv:2511.06999.
 
 ## References
 Data source:
